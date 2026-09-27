@@ -85,6 +85,8 @@ namespace custom_exc {
          * @see ExceptionCreateRequest
          */
         class ExceptionFile : public BaseException {
+        private:
+        public:
             /**
              * @brief Конструктор исключения.
              * @param msg Текстовое описание ошибки (не должно быть пустым)
@@ -130,7 +132,7 @@ namespace custom_exc {
          * @details Бросается, когда запрос не может быть сформирован
          * корректно: пустое сообщение, некорректный статус-код и т.п.
          *
-         * @see ExceptionCreateResponse
+         * @see ExceptionCreateRequest
          */
         class ExceptionCreateRequest : public custom_exc::BaseException {
         private:
@@ -141,6 +143,22 @@ namespace custom_exc {
              * @param code Код ошибки
              */
             ExceptionCreateRequest(const QString& msg, const qint64 code);
+        };
+
+        /**
+         * @class ExceptionChat
+         * @brief Исключение, возникающее при ошибках работы с чатом.
+         * @see ExceptionChat
+         */
+        class ExceptionChat : public custom_exc::BaseException {
+        private:
+        public:
+            /**
+             * @brief Конструктор исключения.
+             * @param msg Текстовое описание ошибки (не должно быть пустым)
+             * @param code Код ошибки
+             */
+            ExceptionChat(const QString& msg, const qint64 code);
         };
 
         /**
@@ -160,7 +178,6 @@ namespace custom_exc {
             ExceptionServer(const QString& msg, const qint64 code);
         };
     } // namespace network
-
 } // namespace custom_exc
 
 #endif // EXCEPTIONS_H

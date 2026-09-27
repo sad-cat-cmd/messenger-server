@@ -38,3 +38,8 @@ custom_exc::network::ExceptionServer::ExceptionServer(const QString& msg,
                                                       const qint64 code)
                                                       : BaseException(msg, code)
 {}
+
+custom_exc::network::ExceptionChat::ExceptionChat(const QString& msg,
+                                                  const qint64 code)
+                                                  : BaseException(msg, code)
+{}

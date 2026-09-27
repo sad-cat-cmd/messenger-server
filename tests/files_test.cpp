@@ -45,7 +45,7 @@ protected:
 TEST_F(FileManagerTest, Constructor_EmptyPath_Throws) {
     EXPECT_THROW(
         database::FileManager(""),
-        custom_exc::database::ExceptionDateBase
+        custom_exc::database::ExceptionFile
         );
 }
 
@@ -125,9 +125,9 @@ TEST_F(FileManagerTest, GetChunksFromFile_InvalidSizeChunk_Throws) {
     database::FileManager manager(filePath);
 
     EXPECT_THROW(manager.getChunksFromFile(0),
-                 custom_exc::database::ExceptionDateBase);
+                 custom_exc::database::ExceptionFile);
     EXPECT_THROW(manager.getChunksFromFile(-1),
-                 custom_exc::database::ExceptionDateBase);
+                 custom_exc::database::ExceptionFile);
 }
 
 // ==================== ТЕСТ 6: Чтение несуществующего файла ====================
@@ -136,7 +136,7 @@ TEST_F(FileManagerTest, GetChunksFromFile_NonExistentFile_Throws) {
     database::FileManager manager("/non/existent/file.bin");
 
     EXPECT_THROW(manager.getChunksFromFile(64 * 1024),
-                 custom_exc::database::ExceptionDateBase);
+                 custom_exc::database::ExceptionFile);
 }
 
 // ==================== ТЕСТ 7: Запись одного чанка ====================
@@ -258,7 +258,7 @@ TEST_F(FileManagerTest, SaveFileFromFileChunks_MissingChunk_Throws) {
     // 2. Сохраняем — должно бросить исключение
     database::FileManager manager(filePath);
     EXPECT_THROW(manager.saveFileFromFileChunks(chunks),
-                 custom_exc::database::ExceptionDateBase);
+                 custom_exc::database::ExceptionFile);
 
     freeChunks(chunks);
 }
@@ -270,7 +270,7 @@ TEST_F(FileManagerTest, SaveFileFromFileChunks_EmptyList_Throws) {
 
     database::FileManager manager(filePath);
     EXPECT_THROW(manager.saveFileFromFileChunks(chunks),
-                 custom_exc::database::ExceptionDateBase);
+                 custom_exc::database::ExceptionFile);
 }
 
 // ==================== ТЕСТ 12: Запись null-чанка ====================
@@ -281,7 +281,7 @@ TEST_F(FileManagerTest, SaveFileFromFileChunks_NullChunk_Throws) {
 
     database::FileManager manager(filePath);
     EXPECT_THROW(manager.saveFileFromFileChunks(chunks),
-                 custom_exc::database::ExceptionDateBase);
+                 custom_exc::database::ExceptionFile);
 
     // nullptr удалять не нужно
     chunks.clear();

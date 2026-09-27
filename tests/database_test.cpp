@@ -602,5 +602,165 @@ TEST_F(DatabaseTest, ConcurrentAddMessages) {
 
     for (auto* msg : msgs) delete msg;
 }
+// ==================== ТЕСТ 27: GetAllChat — пустая таблица ====================
+
+TEST_F(DatabaseTest, GetAllChat_EmptyTable) {
+    auto chats = manager->getAllChat();
+
+    EXPECT_EQ(chats.size(), 0);
+
+    for (auto* chat : chats) delete chat;
+}
+
+// ==================== ТЕСТ 28: GetAllChat — один чат ====================
+
+TEST_F(DatabaseTest, GetAllChat_OneChat) {
+    // Создаём пользователей
+    auto* u1 = manager->addUser("user-a", "User A", "hash_a");
+    auto* u2 = manager->addUser("user-b", "User B", "hash_b");
+    delete u1;
+    delete u2;
+
+    // Создаём чат
+    auto* chat = manager->addChat("chat-1", "user-a", "user-b");
+    delete chat;
+
+    // Получаем все чаты
+    auto chats = manager->getAllChat();
+
+    ASSERT_EQ(chats.size(), 1);
+    EXPECT_EQ(chats[0]->id.toStdString(), "chat-1");
+    EXPECT_EQ(chats[0]->idUser1.toStdString(), "user-a");
+    EXPECT_EQ(chats[0]->idUser2.toStdString(), "user-b");
+    EXPECT_EQ(chats[0]->countMsg, 0);
+
+    for (auto* chat : chats) delete chat;
+}
+
+// ==================== ТЕСТ 29: GetAllChat — несколько чатов ====================
+
+TEST_F(DatabaseTest, GetAllChat_MultipleChats) {
+    // Создаём пользователей
+    auto* u1 = manager->addUser("user-a", "User A", "hash_a");
+    auto* u2 = manager->addUser("user-b", "User B", "hash_b");
+    auto* u3 = manager->addUser("user-c", "User C", "hash_c");
+    delete u1;
+    delete u2;
+    delete u3;
+
+    // Создаём 3 чата
+    delete manager->addChat("chat-1", "user-a", "user-b");
+    delete manager->addChat("chat-2", "user-a", "user-c");
+    delete manager->addChat("chat-3", "user-b", "user-c");
+
+    // Получаем все
+    auto chats = manager->getAllChat();
+
+    ASSERT_EQ(chats.size(), 3);
+
+    // Собираем ID в set
+    QSet<QString> ids;
+    for (auto* chat : chats) {
+        ids.insert(chat->id);
+        delete chat;
+    }
+
+    EXPECT_TRUE(ids.contains("chat-1"));
+    EXPECT_TRUE(ids.contains("chat-2"));
+    EXPECT_TRUE(ids.contains("chat-3"));
+}
+
+// ==================== ТЕСТ 30: GetAllChat — countMsg обновляется ====================
+
+TEST_F(DatabaseTest, GetAllChat_CountMsg) {
+    // Создаём пользователей и чат
+    auto* u1 = manager->addUser("user-a", "User A", "hash_a");
+    auto* u2 = manager->addUser("user-b", "User B", "hash_b");
+    delete u1;
+    delete u2;
+    auto* chat = manager->addChat("chat-1", "user-a", "user-b");
+    delete chat;
+
+    // Обновляем countMsg
+    manager->setCountMsgInChatByChatId("chat-1", 42);
+
+    // Получаем все чаты
+    auto chats = manager->getAllChat();
+
+    ASSERT_EQ(chats.size(), 1);
+    EXPECT_EQ(chats[0]->countMsg, 42);
+
+    for (auto* chat : chats) delete chat;
+}
+
+// ==================== ТЕСТ 31: GetAllChat — после удаления пользователя ====================
+
+TEST_F(DatabaseTest, GetAllChat_AfterCascadeDelete) {
+    // Создаём пользователей и чат
+    auto* u1 = manager->addUser("user-a", "User A", "hash_a");
+    auto* u2 = manager->addUser("user-b", "User B", "hash_b");
+    delete u1;
+    delete u2;
+    auto* chat = manager->addChat("chat-1", "user-a", "user-b");
+    delete chat;
+
+    // Проверяем, что чат есть
+    auto chatsBefore = manager->getAllChat();
+    EXPECT_EQ(chatsBefore.size(), 1);
+    for (auto* chat : chatsBefore) delete chat;
+
+    // Удаляем пользователя user-a
+    QSqlDatabase db = manager->getDatabase();
+    QSqlQuery deleteUser(db);
+    deleteUser.prepare("DELETE FROM users WHERE id = ?");
+    deleteUser.addBindValue("user-a");
+    ASSERT_TRUE(deleteUser.exec());
+
+    // Чат должен исчезнуть (CASCADE)
+    auto chatsAfter = manager->getAllChat();
+    EXPECT_EQ(chatsAfter.size(), 0);
+
+    for (auto* chat : chatsAfter) delete chat;
+}
+
+// ==================== ТЕСТ 32: GetAllChat — потокобезопасность ====================
+
+TEST_F(DatabaseTest, GetAllChat_ConcurrentRead) {
+    std::vector<QString> userIds;
+    for (int i = 0; i < 6; ++i) {
+        QString id = QString("user-%1").arg(i);
+        auto* u = manager->addUser(id, QString("User %1").arg(i), "hash");
+        delete u;
+        userIds.push_back(id);
+    }
+    delete manager->addChat("chat-0", userIds[0], userIds[1]);
+    delete manager->addChat("chat-1", userIds[0], userIds[2]);
+    delete manager->addChat("chat-2", userIds[0], userIds[3]);
+    delete manager->addChat("chat-3", userIds[1], userIds[2]);
+    delete manager->addChat("chat-4", userIds[1], userIds[3]);
+
+    // Запускаем 10 потоков, каждый читает все чаты
+    const int THREADS = 10;
+    std::vector<std::thread> threads;
+    std::atomic<int> successCount{0};
+
+    for (int t = 0; t < THREADS; ++t) {
+        threads.emplace_back([&]() {
+            auto chats = manager->getAllChat();
+            if (chats.size() == 5) {
+                successCount++;
+            }
+            for (auto* chat : chats) delete chat;
+        });
+    }
+
+    for (auto& t : threads) {
+        t.join();
+    }
+
+    // Все потоки должны получить 5 чатов
+    EXPECT_EQ(successCount.load(), THREADS);
+}
+
 
 

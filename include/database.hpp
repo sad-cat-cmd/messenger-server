@@ -257,9 +257,18 @@ namespace database {
         const QString SELECT_MSG_BY_ID =
             "SELECT * FROM messages WHERE id = ?";
 
+        /**
+                     * @brief Выборка сообщений по Id и начальному индексу сообщений.
+                     * @details Параметры: id, number_msg.
+                     */
         const QString SELECT_MSGS_BY_ID_CHAT_AND_INDEX_FROM =
             "SELECT * FROM messages WHERE id_parent_chat = ? AND number_msg >= ?";
 
+        /**
+                     * @brief ВЫборка всех чатов в таблице chats
+                     * @details Параметры: без параметров
+                     */
+        const QString SELECT_ALL_CHATS = "SELECT * FROM chats";
         // ==================== UPDATE ====================
 
         /**
@@ -333,6 +342,7 @@ namespace database {
                                    const quint64 sizeFile);
 
         models::File * getFileByMsgId (const QString &idMsg);
+        QList <models::Chat *> getAllChat ();
     };
 
     class FileManager {

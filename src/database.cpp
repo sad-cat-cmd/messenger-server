@@ -531,25 +531,50 @@ models::File * database::DatabaseManager::getFileByMsgId (const QString &idMsg)
     }
     return nullptr;
 }
+QList <models::Chat *> database::DatabaseManager::getAllChat ()
+{
+    QMutexLocker locker(&mutex);
+    QString msgErr;
+    QList<models::Chat *> chats= QList<models::Chat *>();
+    {
+        QSqlQuery selectQuery(db_);
+        selectQuery.prepare(sqllite_requests::SELECT_ALL_CHATS);
+        if (!selectQuery.exec()) {
+            msgErr = "DatabaseManager::getAllChat(). SELECT_FILE_BY_MSG_ID failed: "
+                     + selectQuery.lastError().text();
+            throw custom_exc::database::ExceptionDateBase(msgErr, 15);
+        }
+        while (selectQuery.next()) {
+            models::Chat* pChat = new models::Chat;
+            pChat->id = selectQuery.value("id").toString();
+            pChat->idUser1 = selectQuery.value("id_user_1").toString();
+            pChat->idUser2 = selectQuery.value("id_user_2").toString();
+            pChat->countMsg = selectQuery.value("count_msg").toString().toLongLong();
+            chats.push_back(pChat);
+        }
+        return chats;
+    }
+}
+
 
 database::FileManager::FileManager(const QString & filePath)
                                    : filePath(filePath)
 {
     if (this->filePath.isEmpty()){
-        throw custom_exc::database::ExceptionDateBase("FileManager. Param filePath is empty",
+        throw custom_exc::database::ExceptionFile("FileManager. Param filePath is empty",
                                                       1);
     }
 }
 QList<models::FileChunk *> database::FileManager::getChunksFromFile(const qint64 sizeChunk)
 {
     if (sizeChunk <= 0) {
-        throw custom_exc::database::ExceptionDateBase("FileManager::getChunksFromFile(). Param sizeChunk is less or equils 0",
+        throw custom_exc::database::ExceptionFile("FileManager::getChunksFromFile(). Param sizeChunk is less or equils 0",
                                                       2);
     }
 
     QFile file(this->filePath);
     if (!file.open(QIODevice::ReadOnly)) {
-        throw custom_exc::database::ExceptionDateBase("FileManager::getChunksFromFile(). File is not open. " + file.errorString(),
+        throw custom_exc::database::ExceptionFile("FileManager::getChunksFromFile(). File is not open. " + file.errorString(),
                                                       2);
     }
     QByteArray fileData = file.readAll();
@@ -583,7 +608,7 @@ void database::FileManager::saveFileFromFileChunks(QList<models::FileChunk*> chu
 {
     // 1. Проверяем, что список не пуст
     if (chunks.isEmpty()) {
-        throw custom_exc::database::ExceptionDateBase(
+        throw custom_exc::database::ExceptionFile(
             "FileManager::saveFileFromFileChunks(). Chunks list is empty",
             3
             );
@@ -598,13 +623,13 @@ void database::FileManager::saveFileFromFileChunks(QList<models::FileChunk*> chu
     // 3. Проверяем порядок (0, 1, 2, ...)
     for (int i = 0; i < chunks.size(); ++i) {
         if (chunks[i] == nullptr) {
-            throw custom_exc::database::ExceptionDateBase(
+            throw custom_exc::database::ExceptionFile(
                 "FileManager::saveFileFromFileChunks(). Null chunk",
                 3
                 );
         }
         if (chunks[i]->numberChunk != static_cast<quint64>(i)) {
-            throw custom_exc::database::ExceptionDateBase(
+            throw custom_exc::database::ExceptionFile(
                 QString("FileManager::saveFileFromFileChunks(). "
                         "Chunk out of order: expected %1, got %2")
                     .arg(i)
@@ -617,7 +642,7 @@ void database::FileManager::saveFileFromFileChunks(QList<models::FileChunk*> chu
     // 5. Открываем файл на запись
     QFile file(this->filePath);
     if (!file.open(QIODevice::WriteOnly)) {
-        throw custom_exc::database::ExceptionDateBase(
+        throw custom_exc::database::ExceptionFile(
             "FileManager::saveFileFromFileChunks(). File is not open. "
                 + file.errorString(),
             3
@@ -629,7 +654,7 @@ void database::FileManager::saveFileFromFileChunks(QList<models::FileChunk*> chu
         qint64 written = file.write(chunk->data);
         if (written != chunk->data.size()) {
             file.close();
-            throw custom_exc::database::ExceptionDateBase(
+            throw custom_exc::database::ExceptionFile(
                 QString("FileManager::saveFileFromFileChunks(). "
                         "Partial write at chunk %1: %2/%3")
                     .arg(chunk->numberChunk)

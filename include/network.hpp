@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QHash>
 #include <QPair>
+#include <QSet>
 // qt server's header
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -666,7 +667,7 @@ namespace network {
         private:
             network::units::IClientAuthController * authController;
             network::units::IChatsController * chatsController;
-            QList<network::units::IClientWorker *> activeConnections;
+            QSet<network::units::IClientWorker *> сonnections;
 
             void clearClosedConnections();
         public:

@@ -2411,14 +2411,14 @@ network::units::RClientsController::~RClientsController()
 
 void network::units::RClientsController::clearClosedConnections()
 {
-    if (activeConnections.size() == 0) {
+    if (сonnections.size() == 0) {
         return;
     }
-    for (auto iter = this->activeConnections.begin(); iter != this->activeConnections.end(); ){
+    for (auto iter = this->сonnections.begin(); iter != this->сonnections.end(); ){
         network::units::IClientWorker * worker = *iter;
         if (worker != nullptr){
             if (!worker->isActive()) {
-                iter = activeConnections.erase(iter);
+                iter = сonnections.erase(iter);
                 delete worker;
                 worker = nullptr;
                 continue;
@@ -2429,13 +2429,13 @@ void network::units::RClientsController::clearClosedConnections()
 }
 void network::units::RClientsController::clearAllConnections()
 {
-    if (activeConnections.size() == 0) {
+    if (сonnections.size() == 0) {
         return;
     }
-    for (auto iter = this->activeConnections.begin(); iter != this->activeConnections.end(); ){
+    for (auto iter = this->сonnections.begin(); iter != this->сonnections.end(); ){
         network::units::IClientWorker * worker = *iter;
         if (worker != nullptr){
-            iter = activeConnections.erase(iter);
+            iter = сonnections.erase(iter);
             delete worker;
             worker = nullptr;
         }
@@ -2449,7 +2449,7 @@ void network::units::RClientsController::connectUser(QTcpSocket & socket)
     worker = new network::units::RClientWorker(&socket,
                                                this->authController,
                                                this->chatsController);
-    this->activeConnections.push_back(worker);
+    this->сonnections.insert(worker);
     worker->run();
 }
 

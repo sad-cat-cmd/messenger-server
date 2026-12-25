@@ -26,7 +26,7 @@ namespace cmd_writer {
      */
     class CmdWriter {
     private:
-        std::mutex writeMutex;  ///< Мьютекс для синхронизации доступа к выводу
+        static std::mutex writeMutex;  ///< Мьютекс для синхронизации доступа к выводу
 
     public:
         /**
@@ -61,7 +61,7 @@ namespace cmd_writer {
          * // Вывод: Error: connection lost
          * @endcode
          */
-        void writeMsg(const QString & msg) noexcept;
+        static void writeMsg(const QString & msg) noexcept;
     };
 }
 

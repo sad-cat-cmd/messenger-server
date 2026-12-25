@@ -7,6 +7,34 @@
 namespace models {
 
     /**
+     * @brief Удаляет объект по указателю и обнуляет указатель.
+     *
+     * @details Проверяет указатель на nullptr, удаляет объект через delete,
+     *          затем присваивает указателю nullptr для защиты от повторного
+     *          удаления (double delete) и использования висячего указателя
+     *          (dangling pointer).
+     *
+     * @tparam TypeModel Тип объекта (выводится автоматически).
+     * @param[in,out] p Ссылка на указатель. После вызова p == nullptr.
+     *
+     * @note Использует ссылку на указатель (TypeModel*&), чтобы обнулить
+     *       исходный указатель вызывающего кода.
+     *
+     * @example
+     * @code
+     * models::User* user = new models::User();
+     * utils::deleteModel(user);
+     * // user == nullptr
+     * @endcode
+     */
+    template<typename TypeModel>
+    static inline void deleteModel(TypeModel*& p) {
+        if (p != nullptr) {
+            delete p;
+            p = nullptr;
+        }
+    }
+    /**
      * @struct User
      * @brief Модель пользователя.
      */

@@ -517,6 +517,9 @@ namespace network {
         };
 
         class IClientWorker : public QThread {
+            Q_OBJECT
+        signals:
+            virtual void finished(IClientWorker * self) = 0;
         private:
             virtual void sendFrame(const QByteArray &payload) = 0;
             virtual QByteArray recvFrame() = 0;
@@ -570,6 +573,8 @@ namespace network {
 
         class RClientWorker : public IClientWorker{
             Q_OBJECT
+        signals:
+            void finished(IClientWorker * self);
         private:
             network::units::IClientAuthController * authController;
             network::units::IChatsController * chatsController;
@@ -653,23 +658,27 @@ namespace network {
         };
 
         class IClientsController{
+            Q_OBJECT
         private:
             virtual void clearAllClosedConnections();
+        public slots:
+            virtual void slotWorkerFinished(IClientWorker * worker) = 0;
         public:
             QMutex mutexClients;
             IClientsController() = default;
             virtual ~IClientsController() = default;
-            virtual void clearClosedConnections() = 0;
             virtual void connectUser(QTcpSocket & socket) = 0;
         };
 
         class RClientsController : public IClientsController {
+            Q_OBJECT
         private:
             network::units::IClientAuthController * authController;
             network::units::IChatsController * chatsController;
             QSet<network::units::IClientWorker *> сonnections;
 
-            void clearClosedConnections();
+        public slots:
+            void slotWorkerFinished(IClientWorker * worker);
         public:
             RClientsController(network::units::IClientAuthController * authController,
                                network::units::IChatsController * chatsController);

@@ -1,4 +1,5 @@
 #include "network.hpp"
+#include <sys/socket.h>
 
 #define INSTANTIATE(Type)                                                          \
 template QByteArray network::transmitted_objects::NetworkSerializerAndDeleter::serialize<Type>(const Type&); \
@@ -2289,6 +2290,7 @@ void network::units::RClientWorker::run() noexcept
             QThread::msleep(network::units::TIME_SLEEP_MS_CLIENT_WORKER);
         }
         // потенциальная логика по завершении работы с клиентом
+        emit finished(this);
     }
     catch (custom_exc::database::ExceptionDateBase & excDb){
         // поведение при ошибках с БД
@@ -2409,24 +2411,6 @@ network::units::RClientsController::~RClientsController()
     this->clearAllConnections();
 }
 
-void network::units::RClientsController::clearClosedConnections()
-{
-    if (сonnections.size() == 0) {
-        return;
-    }
-    for (auto iter = this->сonnections.begin(); iter != this->сonnections.end(); ){
-        network::units::IClientWorker * worker = *iter;
-        if (worker != nullptr){
-            if (!worker->isActive()) {
-                iter = сonnections.erase(iter);
-                delete worker;
-                worker = nullptr;
-                continue;
-            }
-        }
-        iter++;
-    }
-}
 void network::units::RClientsController::clearAllConnections()
 {
     if (сonnections.size() == 0) {
@@ -2444,13 +2428,20 @@ void network::units::RClientsController::clearAllConnections()
 }
 void network::units::RClientsController::connectUser(QTcpSocket & socket)
 {
-    this->clearClosedConnections();
     network::units::RClientWorker * worker;
     worker = new network::units::RClientWorker(&socket,
                                                this->authController,
                                                this->chatsController);
-    this->сonnections.insert(worker);
-    worker->run();
+    QObject::connect(worker,
+                     &IClientWorker::finished,
+                     this,
+                     &RClientsController::slotWorkerFinished,
+                     Qt::QueuedConnection);
+    {
+        QMutexLocker locker(&this->mutexClients);
+        this->сonnections.insert(worker);
+    }
+    worker->start();
 }
 
 

@@ -160,6 +160,84 @@ namespace custom_exc {
              */
             ExceptionChat(const QString& msg, const qint64 code);
         };
+        /**
+         * @class ExceptionChatContorller
+         * @brief Исключение, возникающее при ошибках работы с контроллером чата.
+         * @see ExceptionChatContorller
+         */
+        class ExceptionChatContorller : public custom_exc::BaseException {
+        private:
+        public:
+            /**
+             * @brief Конструктор исключения.
+             * @param msg Текстовое описание ошибки (не должно быть пустым)
+             * @param code Код ошибки
+             */
+            ExceptionChatContorller(const QString& msg, const qint64 code);
+        };
+
+        /**
+         * @class ExceptionClientWorker
+         * @brief Исключение, возникающее при сетевой работе с функциями передачи по сети
+         * @see ExceptionClientWorker
+         */
+        class ExceptionClientWorker : public custom_exc::BaseException {
+        private:
+        public:
+            /**
+             * @brief Конструктор исключения.
+             * @param msg Текстовое описание ошибки (не должно быть пустым)
+             * @param code Код ошибки
+             */
+            ExceptionClientWorker(const QString& msg, const qint64 code);
+        };
+        /**
+         * @class ExceptionClientController
+         * @brief Исключение, возникающее при работе с контроллером клиентов
+         * @see ExceptionClientController
+         */
+        class ExceptionClientController : public custom_exc::BaseException {
+        private:
+        public:
+            /**
+             * @brief Конструктор исключения.
+             * @param msg Текстовое описание ошибки (не должно быть пустым)
+             * @param code Код ошибки
+             */
+            ExceptionClientController(const QString & msg,
+                                      const quint64 code);
+        };
+        /**
+         * @class ExceptionAunt
+         * @brief Исключение, возникающее при ошибках аунтефикации
+         * @see ExceptionClientController
+         */
+        class ExceptionAuth : public custom_exc::BaseException {
+        private:
+        public:
+            /**
+             * @brief Конструктор исключения.
+             * @param msg Текстовое описание ошибки (не должно быть пустым)
+             * @param code Код ошибки
+             */
+            ExceptionAuth(const QString & msg,
+                          const quint64 code);
+        };
+        /**
+         * @class ExceptionAccess
+         * @brief Исключение, возникающее при неверном коде доступа в запросе клиента
+         * @see ExceptionClientWorker
+         */
+        class ExceptionAccess : public custom_exc::BaseException {
+        private:
+        public:
+            /**
+             * @brief Конструктор исключения.
+             * @param msg Текстовое описание ошибки (не должно быть пустым)
+             * @param code Код ошибки
+             */
+            ExceptionAccess(const QString& msg, const qint64 code);
+        };
 
         /**
          * @class ExceptionServer

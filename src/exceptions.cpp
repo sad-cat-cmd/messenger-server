@@ -43,3 +43,26 @@ custom_exc::network::ExceptionChat::ExceptionChat(const QString& msg,
                                                   const qint64 code)
                                                   : BaseException(msg, code)
 {}
+
+custom_exc::network::ExceptionChatContorller::ExceptionChatContorller(const QString& msg,
+                                                                      const qint64 code)
+                                                                      : BaseException(msg, code)
+{}
+
+custom_exc::network::ExceptionClientWorker::ExceptionClientWorker(const QString& msg, const qint64 code)
+                                                                  : BaseException(msg, code)
+{}
+
+custom_exc::network::ExceptionAccess::ExceptionAccess(const QString& msg, const qint64 code)
+                                                      : BaseException(msg, code)
+{}
+
+custom_exc::network::ExceptionClientController::ExceptionClientController(const QString & msg,
+                                                                          const quint64 code)
+                                                                          : BaseException(msg, code)
+{}
+
+custom_exc::network::ExceptionAuth::ExceptionAuth(const QString & msg,
+                                                  const quint64 code)
+                                                  : BaseException(msg, code)
+{}
